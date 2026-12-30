@@ -24,7 +24,7 @@ Then:
 
 1. **Here,** in `bump.yml`: add the app to the `app` input's `options`, and a line to "Look up the app" with its script and file. Add it to the README's table. Push this first.
 2. **Try it:** once a release's tag has the script, run Bump by hand (Actions, Bump, Run workflow) with that tag. It adds the file. Check it with `brew install carlosrberto/tap/<app>` (`--cask` for a cask).
-3. **In the app's repo,** set the Actions variable `TAP_APP_ID` and the Actions secret `TAP_APP_PRIVATE_KEY`: the ID and private key of the GitHub App that starts Bump. That App is installed on this repo only, with only the permission Actions: read and write; don't install it on the app's repo.
+3. **Give the app's repo the key:** run `scripts/set-app-secrets.sh <app-id> <key.pem> <app>`. It sets the Actions variable `TAP_APP_ID` and the Actions secret `TAP_APP_PRIVATE_KEY`: the ID and private key of the GitHub App that starts Bump. Keep the `.pem` outside the repos. That App is installed on this repo only, with only the permission Actions: read and write; don't install it on the app's repo.
 4. **In the app's repo,** copy [`templates/homebrew.yml`](templates/homebrew.yml) to `.github/workflows/homebrew.yml`, as is: it sends the repo's name as the app's. It has to be in the commit the release's tag points at.
 5. **Publish a release** and check that the Homebrew run in the app's repo and the Bump run here both pass.
 
@@ -42,7 +42,7 @@ The app's release is fine; only Homebrew stays on the version before. Look at th
 | What you see | What to do |
 |---|---|
 | No Homebrew run in the app's repo | It's a pre-release, `homebrew.yml` isn't in the tag's commit, or a workflow made the release with `GITHUB_TOKEN`. Run Bump by hand. |
-| "Get a token for the tap" fails | Check `TAP_APP_ID` and `TAP_APP_PRIVATE_KEY` in the app's repo, and that the App is still installed here. Then re-run the job. |
+| "Get a token for the tap" fails | Check `TAP_APP_ID` and `TAP_APP_PRIVATE_KEY` in the app's repo, and that the App is still installed here. `scripts/set-app-secrets.sh` sets both again. Then re-run the job. |
 | "Start Bump" fails | Check that the app is in `bump.yml`'s `options`, under its repo's name, that Bump isn't disabled, and that the App has Actions: read and write. Then re-run the job. |
 | "Look up the app" fails | The tag isn't like `v1.2.3`, or the app has no line there. |
 | The checkout of the app fails | The tag doesn't exist, or the repo is private. |
@@ -62,4 +62,5 @@ The app's release is fine; only Homebrew stays on the version before. Look at th
 - Pin actions to a commit, with the version in a comment.
 - `templates/homebrew.yml` is the source of the apps' `homebrew.yml`: after changing it, copy it to each app again.
 - Run `actionlint` after changing a workflow.
+- Run `shellcheck` after changing a script.
 - Never print or commit the App's private key.
