@@ -37,9 +37,25 @@ In both cases, put the steps of `homebrew.yml` in a last job of the app's releas
 
 ## When an update fails
 
-- Look at the Homebrew run in the app's repo, then at the Bump run here.
-- To retry a release, or go back to an older one, run Bump by hand with its tag.
-- If a checksum doesn't match what users download, stop and find out why: the release's file may have been replaced.
+The app's release is fine; only Homebrew stays on the version before. Look at the Homebrew run in the app's repo first, then at the Bump run here.
+
+| What you see | What to do |
+|---|---|
+| No Homebrew run in the app's repo | It's a pre-release, `homebrew.yml` isn't in the tag's commit, or a workflow made the release with `GITHUB_TOKEN`. Run Bump by hand. |
+| "Get a token for the tap" fails | Check `TAP_APP_ID` and `TAP_APP_PRIVATE_KEY` in the app's repo, and that the App is still installed here. Then re-run the job. |
+| "Start Bump" fails | Check that the app is in `bump.yml`'s `options`, under its repo's name, that Bump isn't disabled, and that the App has Actions: read and write. Then re-run the job. |
+| "Look up the app" fails | The tag isn't like `v1.2.3`, or the app has no line there. |
+| The checkout of the app fails | The tag doesn't exist, or the repo is private. |
+| "Write the formula or cask" fails | If a release file was missing, attach it and run Bump again. If the script has a bug, see below. |
+| "Commit and push" fails | Another update may have landed at the same moment. Run Bump again. |
+
+**To run Bump by hand:** Actions, Bump, Run workflow, on `main`, with the app and the tag. Running it twice is safe: with nothing to change, it commits nothing.
+
+**A bug in the app's script:** Bump uses the script at the release's tag, so fix it in the app's repo and publish a new release.
+
+**The update went in but users can't install it:** run Bump with the previous tag to put that version back, then fix the cause. If the checksum doesn't match, find out why before anything else: the release's file may have been replaced.
+
+**A release was undone or deleted:** the file here still points at it, so installs fail. Run Bump with the previous tag right away.
 
 ## Rules
 
