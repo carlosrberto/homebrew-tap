@@ -1,0 +1,36 @@
+# When a release is published, starts the Homebrew tap's Bump workflow, which
+# writes this repo's formula or cask for it. Copied as is from templates/ in
+# carlosrberto/homebrew-tap, whose AGENTS.md says what it needs.
+name: Homebrew
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Tell the tap
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The app is installed on the tap only, and can only run its workflows.
+      # The client-id input takes the app's ID too.
+      - name: Get a token for the tap
+        id: token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.TAP_APP_ID }}
+          private-key: ${{ secrets.TAP_APP_PRIVATE_KEY }}
+          owner: carlosrberto
+          repositories: homebrew-tap
+          permission-actions: write
+
+      - name: Start Bump
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          APP: ${{ github.event.repository.name }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh workflow run bump.yml --repo carlosrberto/homebrew-tap --raw-field app="$APP" --raw-field tag="$TAG"

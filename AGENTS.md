@@ -25,7 +25,7 @@ Then:
 1. **Here,** in `bump.yml`: add the app to the `app` input's `options`, and a line to "Look up the app" with its script and file. Add it to the README's table. Push this first.
 2. **Try it:** once a release's tag has the script, run Bump by hand (Actions, Bump, Run workflow) with that tag. It adds the file. Check it with `brew install carlosrberto/tap/<app>` (`--cask` for a cask).
 3. **In the app's repo,** set the Actions variable `TAP_APP_ID` and the Actions secret `TAP_APP_PRIVATE_KEY`: the ID and private key of the GitHub App that starts Bump. That App is installed on this repo only, with only the permission Actions: read and write; don't install it on the app's repo.
-4. **In the app's repo,** copy [woma's `homebrew.yml`](https://github.com/carlosrberto/woma/blob/main/.github/workflows/homebrew.yml) and change `app=woma`. It has to be in the commit the release's tag points at.
+4. **In the app's repo,** copy [`templates/homebrew.yml`](templates/homebrew.yml) to `.github/workflows/homebrew.yml`, as is: it sends the repo's name as the app's. It has to be in the commit the release's tag points at.
 5. **Publish a release** and check that the Homebrew run in the app's repo and the Bump run here both pass.
 
 `homebrew.yml` runs on `release: published`, which is too early or never comes when:
@@ -44,5 +44,6 @@ In both cases, put the steps of `homebrew.yml` in a last job of the app's releas
 ## Rules
 
 - Pin actions to a commit, with the version in a comment.
+- `templates/homebrew.yml` is the source of the apps' `homebrew.yml`: after changing it, copy it to each app again.
 - Run `actionlint` after changing a workflow.
 - Never print or commit the App's private key.
