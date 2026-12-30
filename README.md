@@ -6,6 +6,7 @@ Homebrew formulae and casks for carlosrberto's apps.
 |---|---|---|
 | [Markraw](https://markraw.carlosroberto.dev) | Markdown viewer and editor for macOS (cask) | `brew install --cask carlosrberto/tap/markraw` |
 | [woma](https://github.com/carlosrberto/woma) | Find, inspect and clean up git worktrees (formula) | `brew install carlosrberto/tap/woma` |
+| [actual-budget-mcp](https://actual-budget-mcp.carlosroberto.dev) | MCP server that connects Actual Budget to AI apps (formula) | `brew install carlosrberto/tap/actual-budget-mcp` |
 
 Markraw updates itself, so `brew upgrade` leaves it alone unless you run `brew upgrade --cask --greedy markraw`.
 

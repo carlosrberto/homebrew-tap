@@ -14,7 +14,7 @@ on:
       app:
         description: App
         type: choice
-        options: [woma, markraw]
+        options: [woma, markraw, actual-budget-mcp]
         required: true
       tag:
         description: Release tag, e.g. v0.3.0
@@ -43,6 +43,7 @@ jobs:
           case "$APP" in
             woma) script=scripts/formula.sh file=Formula/woma.rb ;;
             markraw) script=scripts/cask.sh file=Casks/markraw.rb ;;
+            actual-budget-mcp) script=scripts/formula.sh file=Formula/actual-budget-mcp.rb ;;
             *) echo "::error::no app named '$APP'"; exit 1 ;;
           esac
           echo "script=$script" >>"$GITHUB_OUTPUT"
