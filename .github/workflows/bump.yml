@@ -1,0 +1,88 @@
+# Writes an app's formula or cask for one of its releases, and pushes it to
+# main. The app's homebrew.yml starts it when a release is published. By hand
+# (Actions, Bump, Run workflow) it retries a release, or goes back to an older
+# one.
+#
+# The file is whatever the app's own script prints for the tag. To add an app,
+# add it to the options and to "Look up the app".
+name: Bump
+run-name: Bump ${{ inputs.app }} to ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App
+        type: choice
+        options: [woma, markraw]
+        required: true
+      tag:
+        description: Release tag, e.g. v0.3.0
+        type: string
+        required: true
+
+permissions:
+  contents: write # the commit
+
+# One at a time for each app, in order.
+concurrency:
+  group: bump-${{ inputs.app }}
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP: ${{ inputs.app }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Look up the app
+        id: app
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$TAG' isn't a tag like v0.3.0"; exit 1; }
+          case "$APP" in
+            woma) script=scripts/formula.sh file=Formula/woma.rb ;;
+            markraw) script=scripts/cask.sh file=Casks/markraw.rb ;;
+            *) echo "::error::no app named '$APP'"; exit 1 ;;
+          esac
+          echo "script=$script" >>"$GITHUB_OUTPUT"
+          echo "file=$file" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.app }}
+          ref: refs/tags/${{ inputs.tag }}
+          path: app
+          persist-credentials: false
+
+      - name: Write the formula or cask
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }} # cask.sh downloads the release with gh
+          SCRIPT: ${{ steps.app.outputs.script }}
+        run: |
+          "$SCRIPT" "$TAG" >"$RUNNER_TEMP/new.rb"
+          ruby -c "$RUNNER_TEMP/new.rb"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          path: tap
+
+      - name: Commit and push
+        working-directory: tap
+        env:
+          FILE: ${{ steps.app.outputs.file }}
+        run: |
+          mkdir -p "$(dirname "$FILE")"
+          cp "$RUNNER_TEMP/new.rb" "$FILE"
+          git add "$FILE"
+          if git diff --cached --quiet; then
+            echo "::notice::The tap already has $APP ${TAG#v}"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$APP ${TAG#v}"
+          git pull --rebase origin main # another app's bump may have just landed
+          git push origin main
