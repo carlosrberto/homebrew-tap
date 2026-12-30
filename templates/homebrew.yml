@@ -1,11 +1,17 @@
-# When a release is published, starts the Homebrew tap's Bump workflow, which
-# writes this repo's formula or cask for it. Copied as is from templates/ in
-# carlosrberto/homebrew-tap, whose AGENTS.md says what it needs.
+# When a release is published, or when run by hand with a tag, starts the
+# Homebrew tap's Bump workflow, which writes this repo's formula or cask for
+# it. Copied as is from templates/ in carlosrberto/homebrew-tap, whose AGENTS.md
+# says what it needs.
 name: Homebrew
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of a published release, e.g. v1.2.3
+        required: true
 
 permissions: {}
 
@@ -32,5 +38,5 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           APP: ${{ github.event.repository.name }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: gh workflow run bump.yml --repo carlosrberto/homebrew-tap --raw-field app="$APP" --raw-field tag="$TAG"

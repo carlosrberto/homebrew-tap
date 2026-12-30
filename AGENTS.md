@@ -35,7 +35,8 @@ Then:
 
    The App is installed on this repo only, with only the permission Actions: read and write; don't install it on the app's repo.
 4. **In the app's repo,** copy [`templates/homebrew.yml`](templates/homebrew.yml) to `.github/workflows/homebrew.yml`, as is: it sends the repo's name as the app's. It has to be in the commit the release's tag points at.
-5. **Publish a release** and check that the Homebrew run in the app's repo and the Bump run here both pass.
+5. **Check the key:** once `homebrew.yml` is on the app's `main`, run it by hand (Actions, Homebrew, Run workflow) with the tag from step 2. The run there and the Bump run it starts here should both pass, and Bump commits nothing.
+6. **Publish a release** and check that both runs pass again.
 
 `homebrew.yml` runs on `release: published`, which is too early or never comes when:
 
@@ -58,7 +59,7 @@ The app's release is fine; only Homebrew stays on the version before. Look at th
 | "Write the formula or cask" fails | If a release file was missing, attach it and run Bump again. If the script has a bug, see below. |
 | "Commit and push" fails | Another update may have landed at the same moment. Run Bump again. |
 
-**To run Bump by hand:** Actions, Bump, Run workflow, on `main`, with the app and the tag. Running it twice is safe: with nothing to change, it commits nothing.
+**To run Bump by hand:** Actions, Bump, Run workflow, on `main`, with the app and the tag. Running it twice is safe: with nothing to change, it commits nothing. Running Homebrew by hand in the app's repo starts Bump too, and also checks the App's key.
 
 **A bug in the app's script:** Bump uses the script at the release's tag, so fix it in the app's repo and publish a new release.
 
