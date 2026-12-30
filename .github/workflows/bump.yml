@@ -4,7 +4,7 @@
 # one.
 #
 # The file is whatever the app's own script prints for the tag. To add an app,
-# add it to the options and to "Look up the app".
+# see AGENTS.md.
 name: Bump
 run-name: Bump ${{ inputs.app }} to ${{ inputs.tag }}
 
