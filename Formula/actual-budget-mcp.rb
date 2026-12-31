@@ -2,8 +2,8 @@
 class ActualBudgetMcp < Formula
   desc "MCP server that connects Actual Budget to AI apps"
   homepage "https://github.com/carlosrberto/actual-budget-mcp"
-  url "https://github.com/carlosrberto/actual-budget-mcp/releases/download/v0.10.0/actual-budget-mcp-0.10.0.tar.gz"
-  sha256 "82bc66bc768d4bd4593cee8cc6b85097aa4f975b2ec08d762ef80d5e8a098095"
+  url "https://github.com/carlosrberto/actual-budget-mcp/releases/download/v0.11.0/actual-budget-mcp-0.11.0.tar.gz"
+  sha256 "6ee5766644b31957782483a1ba7103f4069f340109451f037481719ac6c38cd5"
   # The server is MIT. Actual's library has HyperFormula inside it, which is GPL.
   license all_of: ["MIT", "GPL-3.0-only"]
 
